@@ -84,6 +84,16 @@ button.ghost.danger {
   color: var(--accent);
 }
 
+.spotify-banner select {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  max-width: 220px;
+}
+
 .empty-state {
   margin: 40px clamp(16px, 4vw, 40px);
   color: var(--text-dim);

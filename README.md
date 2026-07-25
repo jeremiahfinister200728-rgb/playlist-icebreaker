@@ -89,12 +89,19 @@ if you'd rather strangers not be able to create sessions.
    one page, nothing else to see. Your dashboard fills up live as songs come in.
 4. Click **Connect Spotify** once (top of the dashboard) and log in with your
    Premium account — the dashboard becomes a Spotify Connect device.
-5. Click **🎲 Pick a random unrevealed song** (or click any card) to pull up a song
+5. A device dropdown appears next to the Spotify banner — pick where sound
+   actually plays. This browser tab works fine on a laptop, but **the Web
+   Playback SDK doesn't output audio on mobile browsers at all** (a Spotify
+   limitation, not something this app can fix). If you're running the
+   dashboard from a phone, open the real Spotify app on that phone first
+   (it can stay in the background), then pick it from the dropdown — same
+   idea as the device switcher on open.spotify.com.
+6. Click **🎲 Pick a random unrevealed song** (or click any card) to pull up a song
    full-screen, hit **▶ Play** to play it right from the page, have everyone guess
    whose it is, then **Mark as revealed** to move on. **⏸ Pause** stops playback.
    "Open in Spotify" is still there as a fallback if you'd rather play it from the
    Spotify app.
-6. **Reset board** wipes all submissions if you want to reuse the same session
+7. **Reset board** wipes all submissions if you want to reuse the same session
    for another group.
 
 ## Notes

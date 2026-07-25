@@ -25,6 +25,7 @@ const modalPauseBtn = document.getElementById('modal-pause-btn');
 const spotifyBanner = document.getElementById('spotify-banner');
 const spotifyBannerText = document.getElementById('spotify-banner-text');
 const spotifyConnectBtn = document.getElementById('spotify-connect-btn');
+const deviceSelect = document.getElementById('device-select');
 
 const joinBtn = document.getElementById('join-btn');
 const joinModal = document.getElementById('join-modal');
@@ -60,11 +61,38 @@ async function checkSpotifyStatus() {
       : 'Spotify connected — starting player…';
     spotifyConnectBtn.style.display = 'none';
     initSpotifyPlayer();
+    loadDevices();
   } else {
     spotifyBanner.classList.remove('connected');
     spotifyBannerText.textContent = 'Connect Spotify to play full songs from this page.';
     spotifyConnectBtn.style.display = 'inline-block';
+    deviceSelect.style.display = 'none';
   }
+}
+
+// Lists every active Spotify Connect device (this browser tab, the real Spotify
+// app on a phone, a speaker, etc.) so playback isn't limited to the Web Playback
+// SDK's own device — the SDK doesn't output audio on mobile browsers at all.
+async function loadDevices() {
+  const res = await fetch('/api/spotify/devices');
+  if (!res.ok) return;
+  const { devices } = await res.json();
+  const previousValue = deviceSelect.value;
+  deviceSelect.innerHTML = '';
+  for (const d of devices) {
+    const opt = document.createElement('option');
+    opt.value = d.id;
+    opt.textContent = `${d.name} (${d.type})${d.is_active ? ' — active' : ''}`;
+    deviceSelect.appendChild(opt);
+  }
+  if (devices.some((d) => d.id === previousValue)) {
+    deviceSelect.value = previousValue;
+  } else {
+    const preferred = devices.find((d) => d.id === spotifyDeviceId) || devices.find((d) => d.is_active) || devices[0];
+    if (preferred) deviceSelect.value = preferred.id;
+  }
+  deviceSelect.style.display = devices.length ? 'inline-block' : 'none';
+  updateModalPlaybackButtons();
 }
 
 function initSpotifyPlayer() {
@@ -77,7 +105,7 @@ function initSpotifyPlayer() {
   spotifyPlayer.addListener('ready', ({ device_id }) => {
     spotifyDeviceId = device_id;
     spotifyBannerText.textContent = 'Spotify connected — ready to play.';
-    updateModalPlaybackButtons();
+    loadDevices();
   });
   spotifyPlayer.addListener('not_ready', () => {
     spotifyDeviceId = null;
@@ -97,17 +125,18 @@ spotifyConnectBtn.addEventListener('click', () => {
 });
 
 function updateModalPlaybackButtons() {
-  const ready = Boolean(spotifyDeviceId);
+  const ready = Boolean(deviceSelect.value || spotifyDeviceId);
   modalPlayBtn.style.display = ready ? 'inline-block' : 'none';
   modalPauseBtn.style.display = ready ? 'inline-block' : 'none';
 }
 
 async function playActiveTrack() {
   const s = submissions.find((x) => x.id === activeId);
-  if (!s || !spotifyDeviceId) return;
+  const deviceId = deviceSelect.value || spotifyDeviceId;
+  if (!s || !deviceId) return;
   const token = await fetchSpotifyToken();
   if (!token) return;
-  await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${spotifyDeviceId}`, {
+  await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${deviceId}`, {
     method: 'PUT',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ uris: [`spotify:track:${s.trackId}`] }),
@@ -115,10 +144,11 @@ async function playActiveTrack() {
 }
 
 async function pausePlayback() {
-  if (!spotifyDeviceId) return;
+  const deviceId = deviceSelect.value || spotifyDeviceId;
+  if (!deviceId) return;
   const token = await fetchSpotifyToken();
   if (!token) return;
-  await fetch(`https://api.spotify.com/v1/me/player/pause?device_id=${spotifyDeviceId}`, {
+  await fetch(`https://api.spotify.com/v1/me/player/pause?device_id=${deviceId}`, {
     method: 'PUT',
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -215,6 +245,7 @@ function openModal(id) {
   modalRevealBtn.textContent = s.revealed ? 'Mark as not revealed' : 'Mark as revealed';
   modal.style.display = 'flex';
   updateModalPlaybackButtons();
+  if (spotifyBanner.classList.contains('connected')) loadDevices();
 }
 
 modalCloseBtn.addEventListener('click', () => {

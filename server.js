@@ -393,6 +393,23 @@ app.get('/api/spotify/token', requireHost, async (req, res) => {
   }
 });
 
+// -- Host: list Spotify Connect devices (real Spotify app on a phone, speakers, this browser tab, etc.) --
+app.get('/api/spotify/devices', requireHost, async (req, res) => {
+  try {
+    const token = await getValidHostSpotifyToken(req.gameSession);
+    if (!token) return res.status(409).json({ error: 'not connected' });
+    const spotifyRes = await fetch('https://api.spotify.com/v1/me/player/devices', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!spotifyRes.ok) throw new Error(`devices fetch failed: ${spotifyRes.status}`);
+    const data = await spotifyRes.json();
+    res.json({ devices: data.devices || [] });
+  } catch (err) {
+    console.error(err);
+    res.status(502).json({ error: 'devices fetch failed' });
+  }
+});
+
 function getLocalIp() {
   const ifaces = os.networkInterfaces();
   for (const name of Object.keys(ifaces)) {
