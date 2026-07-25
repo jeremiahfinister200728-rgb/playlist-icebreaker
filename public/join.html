@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Add Your Song</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <p class="eyebrow">Orientation Icebreaker</p>
+    <h1>Add a song to the playlist</h1>
+    <p class="sub">
+      Pick one song that says something about you. Your host will play it back
+      for everyone to guess — but your name is never shown, so submit freely.
+    </p>
+
+    <div id="form-view">
+      <div class="search-box">
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Search a song or artist…"
+          autocomplete="off"
+        />
+      </div>
+      <div id="results" class="results"></div>
+
+      <div id="selected" style="display:none"></div>
+
+      <button id="submit-btn" class="primary" disabled>Submit song</button>
+      <p id="status" class="status"></p>
+    </div>
+
+    <div id="done-view" class="done" style="display:none">
+      <div class="big-check">✓</div>
+      <h1>You're on the playlist</h1>
+      <p class="sub">Nobody else can see what you picked. See you at the reveal.</p>
+      <button id="add-another" class="ghost">Submit another song</button>
+    </div>
+  </div>
+
+  <p class="footer-note">Your name is never collected or shown to anyone.</p>
+
+  <script src="/app.js"></script>
+</body>
+</html>
